@@ -46,6 +46,14 @@ def main():
         duplicates = frame.loc[frame["image_id"].duplicated(), "image_id"].tolist()
         raise ValueError(f"Duplicate image_id values in metadata, e.g. {duplicates[:5]}")
 
+    inconsistent = frame.groupby("lesion_id")["dx"].nunique()
+    inconsistent = inconsistent[inconsistent > 1]
+    if not inconsistent.empty:
+        raise ValueError(
+            "Some lesion_id groups contain multiple diagnosis labels; resolve these " 
+            f"metadata inconsistencies before splitting. Examples: {inconsistent.index[:5].tolist()}"
+        )
+
     # Build a stem-to-path index. Duplicate stems are ambiguous and must be resolved.
     image_index = {}
     ambiguous = set()
