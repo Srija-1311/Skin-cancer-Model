@@ -26,6 +26,7 @@ The seven class labels are:
 .
 ├── model.ipynb          # Original exploratory notebook
 ├── src/
+│   ├── prepare_data.py  # Lesion-grouped HAM10000 split preparation
 │   ├── train.py         # Reproducible training entry point
 │   └── evaluate.py      # Held-out test evaluation and reports
 ├── requirements.txt
@@ -137,7 +138,7 @@ Do not use the test set for model selection or hyperparameter tuning. Keep it un
 
 ## Future work
 
-- Add a documented lesion/patient-grouped split using the dataset metadata.
+- Add patient-level grouping if reliable patient identifiers become available.
 - Compare frozen-backbone training with carefully controlled fine-tuning.
 - Add augmentation and experiment tracking, with all choices documented.
 - Add automated tests for data loading, class mapping, and metric generation.
