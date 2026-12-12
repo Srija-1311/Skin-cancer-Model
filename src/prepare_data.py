@@ -75,9 +75,9 @@ def main():
     )
     remaining = frame.iloc[remaining_idx].copy().reset_index(drop=True)
 
-    # Split the remaining ~80% into four grouped folds; reserve one for validation.
+    # Split the remaining ~80% into five grouped folds; reserve one for validation (~16% overall).
     val_splitter = StratifiedGroupKFold(
-        n_splits=4, shuffle=True, random_state=args.seed
+        n_splits=5, shuffle=True, random_state=args.seed
     )
     train_rel_idx, val_rel_idx = next(
         val_splitter.split(remaining, remaining["dx"], groups=remaining["lesion_id"])
@@ -118,7 +118,8 @@ def main():
 
     for split_name, part in partitions.items():
         for row in part.itertuples(index=False):
-            destination = args.output_dir / split_name / row.dx / f"{row.image_id}.jpg"
+            source = Path(row.source_path)
+            destination = args.output_dir / split_name / row.dx / f"{row.image_id}{source.suffix.lower()}"
             destination.parent.mkdir(parents=True, exist_ok=True)
             shutil.copy2(row.source_path, destination)
 
