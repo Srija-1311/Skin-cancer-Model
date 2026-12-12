@@ -84,12 +84,24 @@ dataset/
 
 Obtain the images from the dataset's original source and comply with its terms of use. Do not upload the dataset or private patient data to this repository.
 
+## Prepare lesion-aware data splits
+
+For HAM10000, use the metadata CSV containing `image_id`, `lesion_id`, and `dx`, along with the directory containing the source images:
+
+```bash
+python -m src.prepare_data --metadata path/to/HAM10000_metadata.csv --image-dir path/to/all_images --output-dir dataset/splits --seed 42
+```
+
+The script groups by `lesion_id` before splitting, so images from one lesion cannot cross train, validation, and test partitions. It uses stratified grouped folds to target approximately **64% train / 16% validation / 20% test**; exact ratios and class balance can vary because lesion groups must remain intact. It verifies that lesion IDs do not overlap, checks for missing files and missing classes, and writes `split_manifest.csv` and `split_summary.json`.
+
+The script copies images into `dataset/splits/{train,val,test}/{class}/`. Inspect the summary and manifest before training. The split utility requires the metadata and images to be available locally; neither is stored in this repository.
+
 ## Train
 
 Run from the repository root:
 
 ```bash
-python -m src.train --train-dir dataset/train --val-dir dataset/val --epochs 20 --batch-size 16
+python -m src.train --train-dir dataset/splits/train --val-dir dataset/splits/val --epochs 20 --batch-size 16
 ```
 
 Optional arguments include `--image-size`, `--learning-rate`, `--seed`, and `--output-dir`.
@@ -103,7 +115,7 @@ The training script calculates class weights from the actual class folders rathe
 After training, evaluate on a separate held-out test directory:
 
 ```bash
-python -m src.evaluate --test-dir dataset/test
+python -m src.evaluate --test-dir dataset/splits/test
 ```
 
 Evaluation writes the accuracy, macro precision, macro recall, macro-F1, weighted-F1, per-class report, and confusion matrix under `artifacts/evaluation/`.
@@ -119,7 +131,7 @@ Do not use the test set for model selection or hyperparameter tuning. Keep it un
 - Verify that train, validation, and test partitions are independent at the patient/lesion level where identifiers allow. Image-level splitting can leak related lesion images across partitions.
 - Confirm that the dataset split is representative and that all classes are present in each split.
 - Accuracy alone can hide poor minority-class performance. Review macro-F1, per-class recall/precision, and the confusion matrix.
-- The scripts do not create a patient/lesion-aware split automatically; provide appropriately separated folders.
+- The grouped split script uses lesion identifiers, not patient identifiers; use patient-level grouping as well if reliable patient IDs are available.
 - The recorded notebook output does not establish a final test score. No performance claim is made here.
 - Results on a curated dataset do not demonstrate generalization across populations, skin tones, imaging devices, or clinical settings.
 
